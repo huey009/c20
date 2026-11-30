@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DriveOne · Ride-hailing with driver priority</title>
+  <!-- Plus Jakarta Sans applied site-wide -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #FAF9F6;
+      --card-bg: #FFFFFF;
+      --primary-orange: #F5A623;
+      --primary-orange-dark: #E0951A;
+      --warning-bg: #FFF8E7;
+      --warning-text: #B87A00;
+      --text-dark: #1A1A1A;
+      --text-muted: #555555;
+      --border-light: #EAEAEA;
+      --shadow-card: 0 20px 40px -15px rgba(0, 0, 0, 0.05);
+      --shadow-btn: 0 8px 20px -6px rgba(245, 166, 35, 0.4);
+      --shadow-modal: 0 40px 80px -20px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, h5, h6, p, a, button, input, textarea, select, span, div, li {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* --- Typography --- */
+    h1, h2, h3, h4, .logo {
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .highlight {
+      color: var(--primary-orange);
+    }
+
+    p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* --- Navbar --- */
+    .navbar {
+      padding: 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      position: relative;
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: 800;
+      text-decoration: none;
+      letter-spacing: -0.04em;
+      z-index: 1001;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+      cursor: pointer;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary-orange);
+    }
+
+    .btn-outline {
+      border: 1.5px solid var(--primary-orange);
+      color: var(--primary-orange);
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      transition: 0.2s;
+      background: transparent;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-orange);
+      color: white;
+    }
+
+    /* --- Hamburger Menu Button (hidden on desktop) --- */
+    .menu-toggle {
+      display: none;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 12px;
+      transition: background 0.2s;
+      z-index: 1001;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .menu-toggle:hover {
+      background: rgba(0, 0, 0, 0.04);
+    }
+
+    .menu-toggle span {
+      display: block;
+      width: 24px;
+      height: 2.5px;
+      background: var(--text-dark);
+      border-radius: 4px;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
+    }
+
+    /* Hamburger turns into X when open */
+    .menu-toggle.open span:nth-child(1) {
+      transform: translateY(7.5px) rotate(45deg);
+    }
+    .menu-toggle.open span:nth-child(2) {
+      opacity: 0;
+    }
+    .menu-toggle.open span:nth-child(3) {
+      transform: translateY(-7.5px) rotate(-45deg);
+    }
+
+    /* --- Hero Section --- */
+    .hero {
+      padding: 60px 0 80px;
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .hero h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      margin-bottom: 36px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-solid {
+      background: var(--primary-orange);
+      color: white;
+      padding: 14px 32px;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: var(--shadow-btn);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .btn-solid:hover {
+      background: var(--primary-orange-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-light {
+      background: white;
+      color: var(--text-dark);
+      padding: 14px 32px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+      border: 1px solid var(--border-light);
+      transition: 0.2s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+      cursor: pointer;
+      letter-spacing: -0.01em;
+    }
+
+    .btn-light:hover {
+      background: #fdfdfd;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+      transform: translateY(-2px);
+    }
+
+    /* --- Warning Box --- */
+    .warning-box {
+      background-color: var(--warning-bg);
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin: 40px auto;
+      max-width: 800px;
+      border: 1px solid rgba(245, 166, 35, 0.2);
+    }
+
+    .warning-icon {
+      font-size: 1.5rem;
+      background: rgba(245, 166, 35, 0.15);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .warning-content h4 {
+      color: var(--warning-text);
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+      font-weight: 700;
+    }
+
+    .warning-content p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* --- Features Grid --- */
+    .section-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .section-header h2 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .section-header p {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      margin: 60px 0;
+    }
+
+    .feature-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 36px 28px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+      border: 1px solid rgba(0, 0, 0, 0.03);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-orange), #FFD27D);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 40px -12px rgba(245, 166, 35, 0.15);
+      border-color: rgba(245, 166, 35, 0.2);
+    }
+
+    .feature-card:hover::before {
+      opacity: 1;
+    }
+
+    .feature-icon-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #FFF8E7, #FFF2D6);
+      border: 1px solid rgba(245, 166, 35, 0.15);
+      transition: transform 0.3s ease;
+    }
+
+    .feature-card:hover .feature-icon-wrapper {
+      transform: scale(1.05) rotate(-3deg);
+    }
+
+    .feature-icon {
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    .feature-card h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .feature-card p {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .feature-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--warning-text);
+      background: var(--warning-bg);
+      padding: 6px 12px;
+      border-radius: 20px;
+      margin-top: auto;
+      width: fit-content;
+    }
+
+    /* --- Driver Priority Section --- */
+    .driver-priority {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 60px 48px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 48px;
+      align-items: center;
+      margin: 80px 0;
+    }
+
+    .driver-priority-content {
+      flex: 2 1 400px;
+    }
+
+    .driver-priority-content h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .driver-priority-content p {
+      margin-bottom: 24px;
+    }
+
+    .driver-priority-content ul {
+      list-style: none;
+      margin-top: 28px;
+    }
+
+    .driver-priority-content li {
+      margin-bottom: 14px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-weight: 500;
+      color: var(--text-dark);
+    }
+
+    .check-icon {
+      color: var(--primary-orange);
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .driver-priority-visual {
+      flex: 1 1 200px;
+      background: var(--warning-bg);
+      border-radius: 20px;
+      padding: 40px 24px;
+      text-align: center;
+      border: 1px solid rgba(245, 166, 35, 0.2);
+    }
+
+    .driver-priority-visual .big-number {
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: var(--primary-orange);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    /* --- Career Section --- */
+    .career-section {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 60px 48px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+      margin: 80px 0;
+      border: 1px solid rgba(0, 0, 0, 0.02);
+    }
+
+    .career-content {
+      flex: 2 1 400px;
+    }
+
+    .career-content h2 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .career-content p {
+      margin-bottom: 28px;
+      max-width: 600px;
+    }
+
+    /* --- Footer --- */
+    footer {
+      padding: 60px 0 40px;
+      border-top: 1px solid var(--border-light);
+      margin-top: 60px;
+    }
+
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 40px;
+      margin-bottom: 48px;
+    }
+
+    .footer-brand {
+      max-width: 280px;
+    }
+
+    .footer-brand .logo {
+      font-size: 24px;
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .footer-brand p {
+      font-size: 0.9rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 64px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links h5 {
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+    }
+
+    .footer-links a {
+      display: block;
+      text-decoration: none;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+      cursor: pointer;
+    }
+
+    .footer-links a:hover {
+      color: var(--primary-orange);
+    }
+
+    .copyright {
+      text-align: center;
+      padding-top: 32px;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.85rem;
+      color: #999;
+    }
+
+    /* --- Modals --- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.6);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      padding: 24px;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-container {
+      background: var(--card-bg);
+      border-radius: 28px;
+      padding: 40px;
+      max-width: 640px;
+      width: 100%;
+      box-shadow: var(--shadow-modal);
+      transform: translateY(20px) scale(0.98);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.active .modal-container {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #F5F5F5;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      transition: background 0.2s;
+    }
+
+    .modal-close:hover {
+      background: #EEEEEE;
+      color: var(--text-dark);
+    }
+
+    .modal-container h2 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .modal-container > p {
+      font-size: 1rem;
+      margin-bottom: 28px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .btn-modal-primary {
+      background: var(--primary-orange);
+      color: white;
+      padding: 14px 32px;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 1rem;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: var(--shadow-btn);
+      flex: 1;
+      letter-spacing: -0.01em;
+    }
+
+    .btn-modal-primary:hover {
+      background: var(--primary-orange-dark);
+      transform: translateY(-2px);
+    }
+
+    /* --- Coming Soon Modal --- */
+    .coming-soon-icon {
+      font-size: 3.5rem;
+      margin-bottom: 16px;
+      display: block;
+      text-align: center;
+    }
+
+    .coming-soon-title {
+      text-align: center;
+    }
+
+    .coming-soon-sub {
+      text-align: center;
+      margin-bottom: 28px !important;
+    }
+
+    /* --- Mobile Nav Menu --- */
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+      .section-header h2 {
+        font-size: 2rem;
+      }
+      .driver-priority, .career-section {
+        padding: 40px 24px;
+      }
+      .footer-links {
+        gap: 32px;
+      }
+      .modal-container {
+        padding: 28px 20px;
+      }
+
+      /* Show hamburger, hide desktop nav */
+      .menu-toggle {
+        display: flex;
+      }
+
+      .nav-links {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        background: var(--card-bg);
+        border-radius: 20px;
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.15);
+        padding: 16px;
+        margin-top: 12px;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+        z-index: 1000;
+        border: 1px solid var(--border-light);
+      }
+
+      .nav-links.open {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .nav-links a {
+        padding: 14px 16px;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: background 0.2s, color 0.2s;
+      }
+
+      .nav-links a:hover {
+        background: var(--warning-bg);
+        color: var(--primary-orange);
+      }
+
+      .nav-links .btn-outline {
+        margin-top: 8px;
+        text-align: center;
+        border: none;
+        background: var(--primary-orange);
+        color: white;
+        padding: 14px 16px;
+        border-radius: 12px;
+        font-weight: 700;
+      }
+
+      .nav-links .btn-outline:hover {
+        background: var(--primary-orange-dark);
+        color: white;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Navbar -->
+    <nav class="navbar">
+      <a href="#" class="logo">Drive<span class="highlight">One</span></a>
+
+      <!-- Hamburger button (mobile only) -->
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <div class="nav-links" id="navLinks">
+        <a href="#" data-coming-soon>Rides</a>
+        <a href="#" data-coming-soon>Drivers</a>
+        <!-- ✅ Careers now links to careers.html (no modal) -->
+        <a href="./careers.html">Careers</a>
+        <button class="btn-outline" data-coming-soon>Sign in</button>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+      <h1>Join the <span class="highlight">DriveOne</span> ride</h1>
+      <p>Structured roles for qualified professionals. Every driver is trained, vetted, and valued — so riders get a clean, safe, and respectful experience every time.</p>
+      <div class="hero-actions">
+        <button class="btn-solid" data-coming-soon>Book a ride →</button>
+        <button class="btn-light" data-coming-soon>Become a driver</button>
+      </div>
+    </header>
+
+    <!-- Warning Box -->
+    <div class="warning-box">
+      <div class="warning-icon">⭐</div>
+      <div class="warning-content">
+        <h4>Driver priority + customer satisfaction</h4>
+        <p>Choose between luxury or standard. Every car is maintained, every driver is trained, and every piece of feedback is acted on.</p>
+      </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="section-header">
+      <h2>Rides that respect everyone</h2>
+      <p>We built DriveOne because we believe drivers deserve better, and so do you.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon-wrapper">
+          <span class="feature-icon">🎓</span>
+        </div>
+        <h3>Driver training</h3>
+        <p>All drivers go through our own training program — safety, etiquette, and customer care. No random sign-ups.</p>
+        <span class="feature-tag">✓ Certified</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrapper">
+          <span class="feature-icon">🧼</span>
+        </div>
+        <h3>Clean & maintained</h3>
+        <p>Choose between luxury or standard. Every car is regularly inspected and detailed — no exceptions.</p>
+        <span class="feature-tag">✓ Inspected</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrapper">
+          <span class="feature-icon">📣</span>
+        </div>
+        <h3>Feedback matters</h3>
+        <p>Your voice shapes our service. We act on feedback to improve rides, support drivers, and raise the bar.</p>
+        <span class="feature-tag">✓ Listened to</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrapper">
+          <span class="feature-icon">⚖️</span>
+        </div>
+        <h3>Driver priority</h3>
+        <p>Better pay, respect, and support for drivers. When drivers are happy, riders feel it.</p>
+        <span class="feature-tag">✓ Fair pay</span>
+      </div>
+    </div>
+
+    <!-- Driver Priority Deep Dive -->
+    <div class="driver-priority">
+      <div class="driver-priority-content">
+        <h2>Drivers aren't just partners — they're the core.</h2>
+        <p>Most apps treat drivers as interchangeable. We don't. Every DriveOne driver is trained, supported, and heard.</p>
+        <ul>
+          <li><span class="check-icon">✓</span> Mandatory training & certification</li>
+          <li><span class="check-icon">✓</span> Ongoing feedback & performance support</li>
+          <li><span class="check-icon">✓</span> Better earnings and transparent policies</li>
+          <li><span class="check-icon">✓</span> Priority in route & ride matching</li>
+        </ul>
+      </div>
+      <div class="driver-priority-visual">
+        <div class="big-number">100%</div>
+        <p style="font-weight: 600; margin-top: 8px; color: var(--text-dark);">trained & vetted drivers</p>
+        <p style="font-size: 0.9rem; margin-top: 8px;">No "download & drive" culture.</p>
+      </div>
+    </div>
+
+    <!-- Career Section -->
+    <div class="career-section" id="careers">
+      <div class="career-content">
+        <h2>Build the future of fair ride-hailing.</h2>
+        <p>We're a startup that puts drivers and riders on equal footing. If you're passionate about mobility, fairness, and great service — come shape DriveOne with us.</p>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+          <!-- ✅ These now navigate to careers.html (no modal) -->
+          <a href="./careers.html" class="btn-solid">See open roles →</a>
+          <a href="./careers.html" class="btn-light">Life at DriveOne</a>
+        </div>
+      </div>
+      <div style="flex: 1 1 150px; text-align: center; font-size: 4rem;">
+        💼
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#" class="logo">Drive<span class="highlight">One</span></a>
+          <p>Driver-first ride-hailing. Trained drivers, clean cars, and a community that cares.</p>
+        </div>
+        <div class="footer-links">
+          <div>
+            <h5>Company</h5>
+            <a href="#" data-coming-soon>About</a>
+            <!-- ✅ Careers link now navigates to careers.html (no modal) -->
+            <a href="./careers.html">Careers</a>
+            <a href="#" data-coming-soon>Press</a>
+          </div>
+          <div>
+            <h5>Riders</h5>
+            <a href="#" data-coming-soon>Book a ride</a>
+            <a href="#" data-coming-soon>Luxury</a>
+            <a href="#" data-coming-soon>Standard</a>
+          </div>
+          <div>
+            <h5>Drivers</h5>
+            <a href="#" data-coming-soon>Drive with us</a>
+            <a href="#" data-coming-soon>Training</a>
+            <a href="#" data-coming-soon>Support</a>
+          </div>
+        </div>
+      </div>
+      <div class="copyright">
+        © 2025 DriveOne.online — driver priority, customer satisfaction.
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal: Coming Soon to Web -->
+  <div class="modal-overlay" id="comingSoonModal">
+    <div class="modal-container">
+      <button class="modal-close" id="closeComingSoon">✕</button>
+      <span class="coming-soon-icon">🚧</span>
+      <h2 class="coming-soon-title">Coming Soon to Web</h2>
+      <p class="coming-soon-sub">This feature is currently available on our mobile app. We're working hard to bring it to the web soon.</p>
+      <div class="modal-actions">
+        <button class="btn-modal-primary" id="comingSoonOk">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ---------- Mobile Nav Toggle ---------- */
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+
+    menuToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = navLinks.classList.toggle('open');
+      menuToggle.classList.toggle('open', isOpen);
+      menuToggle.setAttribute('aria-expanded', isOpen);
+    });
+
+    // Close mobile menu when clicking a link inside it
+    navLinks.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        menuToggle.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // Close mobile menu when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!navLinks.contains(e.target) && !menuToggle.contains(e.target)) {
+        navLinks.classList.remove('open');
+        menuToggle.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Close mobile menu on window resize above breakpoint
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
+        navLinks.classList.remove('open');
+        menuToggle.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    /* ---------- Coming Soon Modal ---------- */
+    const comingSoonModal = document.getElementById('comingSoonModal');
+    const closeComingSoon = document.getElementById('closeComingSoon');
+    const comingSoonOk = document.getElementById('comingSoonOk');
+    const comingSoonTriggers = document.querySelectorAll('[data-coming-soon]');
+
+    function openComingSoon(e) {
+      if (e) e.preventDefault();
+      comingSoonModal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeComingSoonModal() {
+      comingSoonModal.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    comingSoonTriggers.forEach(el => {
+      el.addEventListener('click', openComingSoon);
+    });
+
+    closeComingSoon.addEventListener('click', closeComingSoonModal);
+    comingSoonOk.addEventListener('click', closeComingSoonModal);
+
+    comingSoonModal.addEventListener('click', (e) => {
+      if (e.target === comingSoonModal) closeComingSoonModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && comingSoonModal.classList.contains('active')) {
+        closeComingSoonModal();
+      }
+    });
+  </script>
+</body>
+</html>
