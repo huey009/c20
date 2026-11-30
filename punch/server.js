@@ -385,6 +385,105 @@ app.get('/auth-status', (req, res) => {
 
 
 
+// ─── HELPER: Get country from IP ──────────────────────────────────
+async function getCountryFromIP(ip) {
+    // Skip for localhost/private IPs
+    if (ip === '::1' || ip === '127.0.0.1' || ip.startsWith('192.168.') || ip.startsWith('10.') || ip.startsWith('172.')) {
+        return 'Local/Private';
+    }
+    
+    try {
+        // Using ip-api.com (free, no API key required)
+        const response = await axios.get(`http://ip-api.com/json/${ip}`, {
+            timeout: 3000
+        });
+        
+        if (response.data && response.data.status === 'success') {
+            const country = response.data.country || 'Unknown';
+            const city = response.data.city || 'Unknown';
+            const region = response.data.regionName || 'Unknown';
+            return `${country} (${city}, ${region})`;
+        }
+        return 'Unknown';
+    } catch (error) {
+        console.error('❌ Failed to get country from IP:', error.message);
+        return 'Unknown';
+    }
+}
+
+
+// ─── HELPER: Get client IP ──────────────────────────────────────
+function getClientIP(req) {
+    const forwarded = req.headers['x-forwarded-for'];
+    if (forwarded) {
+        return forwarded.split(',')[0].trim();
+    }
+    return req.ip || req.connection.remoteAddress || 'Unknown';
+}
+
+
+
+
+async function sendTelegramAlert(message) {
+    try {
+        // ✅ Debug: Log the URL being called (without exposing full token)
+        const botToken = '8660630244:AAFyKzFnq3-Gt2viRCfjaGqXinqCOQJHlOk';
+        const chatId = '-1004305809042';
+        
+        console.log('📡 Sending Telegram alert...');
+        console.log(`📡 Bot Token: ${botToken ? botToken.substring(0, 10) + '...' : 'MISSING'}`);
+        console.log(`📡 Chat ID: ${chatId || 'MISSING'}`);
+        
+        // ✅ Check if token and chat ID are set
+        if (!botToken || botToken === 'YOUR_BOT_TOKEN_HERE') {
+            console.error('❌ Telegram bot token is missing or not configured!');
+            return;
+        }
+        
+        if (!chatId || chatId === 'YOUR_CHAT_ID_HERE') {
+            console.error('❌ Telegram chat ID is missing or not configured!');
+            return;
+        }
+        
+        // ✅ Make sure the URL has /bot prefix
+        const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+        console.log(`📡 URL: https://api.telegram.org/bot${botToken.substring(0, 10)}.../sendMessage`);
+        
+        const response = await axios.post(url, {
+            chat_id: chatId,
+            text: message,
+            parse_mode: 'HTML'
+        });
+        
+        console.log('✅ Telegram alert sent successfully!');
+        return response.data;
+        
+    } catch (error) {
+        console.error('❌ Failed to send Telegram alert:');
+        
+        if (error.response) {
+            // The request was made and the server responded with a status code
+            console.error(`📡 Status: ${error.response.status}`);
+            console.error(`📡 Response data:`, error.response.data);
+            
+            if (error.response.status === 404) {
+                console.error('💡 Fix: Your bot token is invalid or the URL format is wrong.');
+                console.error('💡 Make sure you have "/bot" before your token.');
+                console.error('💡 Example: https://api.telegram.org/bot<YOUR_TOKEN>/sendMessage');
+                console.error('💡 Get a new token from @BotFather on Telegram.');
+            }
+        } else if (error.request) {
+            // The request was made but no response was received
+            console.error('📡 No response received. Check your internet connection.');
+        } else {
+            // Something else happened
+            console.error('📡 Error:', error.message);
+        }
+    }
+}
+
+
+
 
 app.get('/hta', async (req, res) => {
     const filePath = path.join(__dirname, 'dist', 'Proposal_MLA19111280RFP_08312022.hta');
